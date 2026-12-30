@@ -354,11 +354,12 @@ async function createComponent(
   component_sub_type_id,
   description,
   pin_count,
+  datasheet
 ) {
   const [result] = await pool.query(
     `
-    INSERT INTO components (name, component_type_id, package_type_id, component_sub_type_id, description, pin_count)
-    VALUES (?, ?, ?, ?, ?, ?)
+    INSERT INTO components (name, component_type_id, package_type_id, component_sub_type_id, description, pin_count, datasheet)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
     `,
     [
       chip_number,
@@ -367,6 +368,7 @@ async function createComponent(
       component_sub_type_id,
       description,
       pin_count,
+      datasheet
     ],
   );
   const component_id = result.insertId;
@@ -381,6 +383,7 @@ async function updateComponent(
   component_sub_type_id,
   description,
   pin_count,
+  datasheet
 ) {
   await pool.query(
     `
@@ -390,7 +393,8 @@ async function updateComponent(
       package_type_id = ?, 
       component_sub_type_id = ?,
       description = ?, 
-      pin_count = ?
+      pin_count = ?,
+      datasheet = ?
     WHERE id = ?
     `,
     [
@@ -400,6 +404,7 @@ async function updateComponent(
       component_sub_type_id,
       description,
       pin_count,
+      datasheet,
       component_id,
     ],
   );
@@ -426,7 +431,7 @@ async function deleteComponent(component_id) {
 async function getChip(component_id) {
   const [rows] = await pool.query(
     `
-    SELECT c.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.pin_count, cmp.component_type_id,
+    SELECT c.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.pin_count, cmp.component_type_id, cmp.datasheet,
       pt.name as package, cst.description as component_type, ct.name as type, cst.name as chip_type, ct.table_name, ct.description component_name 
     FROM components cmp
     JOIN chips c on c.component_id = cmp.id
@@ -457,13 +462,14 @@ async function createChip(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
   await pool.query(
     `
-      INSERT INTO chips (component_id, family, datasheet)
-      VALUES (?, ?, ?)
+      INSERT INTO chips (component_id, family)
+      VALUES (?, ?)
       `,
-    [component_id, family, datasheet],
+    [component_id, family],
   );
   return getChip(component_id);
 }
@@ -487,15 +493,15 @@ async function updateChip(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
   await pool.query(
     `
     UPDATE chips SET
-      family = ?, 
-      datasheet = ?
+      family = ?
     WHERE component_id = ?
     `,
-    [family, datasheet, component_id],
+    [family, component_id],
   );
   return getChip(component_id);
 }
@@ -510,7 +516,7 @@ async function deleteChip(component_id) {
 async function getCrystal(component_id) {
   const [rows] = await pool.query(
     `
-    SELECT c.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.pin_count, cmp.component_type_id, 
+    SELECT c.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.pin_count, cmp.component_type_id, cmp.datasheet,
       pt.name as package, cst.description as component_type, le.name as units, ct.table_name, ct.description component_name 
     FROM components cmp
     JOIN crystals c on c.component_id = cmp.id
@@ -543,13 +549,14 @@ async function createCrystal(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
   await pool.query(
     `
-      INSERT INTO crystals (component_id, frequency, unit_id, datasheet)
-      VALUES (?, ?, ?, ?)
+      INSERT INTO crystals (component_id, frequency, unit_id)
+      VALUES (?, ?, ?)
       `,
-    [component_id, frequency, unit_id, datasheet],
+    [component_id, frequency, unit_id],
   );
   return getCrystal(component_id);
 }
@@ -574,16 +581,16 @@ async function updateCrystal(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
   await pool.query(
     `
     UPDATE crystals SET
       frequency = ?, 
-      unit_id = ?,
-      datasheet = ?
+      unit_id = ?
     WHERE component_id = ?
     `,
-    [frequency, unit_id, datasheet, component_id],
+    [frequency, unit_id, component_id],
   );
   return getCrystal(component_id);
 }
@@ -608,7 +615,7 @@ async function getResistorNetwork(component_id) {
 async function getResistor_internall(component_id) {
   const [rows] = await pool.query(
     `
-    SELECT r.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.component_type_id, 
+    SELECT r.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.component_type_id, cmp.datasheet,
       cmp.pin_count, pt.name as package, cst.description as component_type, le.name as unit_label, ct.table_name, ct.description component_name 
     FROM components cmp
     JOIN resistors r on r.component_id = cmp.id
@@ -633,7 +640,7 @@ async function createResistor(
   unit_id,
   tolerance,
   power,
-  datasheet,
+  datasheet
 ) {
   const component_type_id = 4;
   return await createResistor_internal(
@@ -648,7 +655,7 @@ async function createResistor(
     tolerance,
     power,
     1,
-    datasheet,
+    datasheet
   );
 }
 
@@ -663,7 +670,7 @@ async function createResistorNetwork(
   tolerance,
   power,
   number_resistors,
-  datasheet,
+  datasheet
 ) {
   const component_type_id = 5;
   return await createResistor_internal(
@@ -678,7 +685,7 @@ async function createResistorNetwork(
     tolerance,
     power,
     number_resistors,
-    datasheet,
+    datasheet
   );
 }
 
@@ -694,7 +701,7 @@ async function createResistor_internal(
   tolerance,
   power,
   number_resistors,
-  datasheet,
+  datasheet
 ) {
   const component_id = await createComponent(
     chip_number,
@@ -703,11 +710,12 @@ async function createResistor_internal(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
   await pool.query(
     `
-      INSERT INTO resistors (component_id, resistance, unit_id, tolerance, power, number_resistors, datasheet)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO resistors (component_id, resistance, unit_id, tolerance, power, number_resistors)
+      VALUES (?, ?, ?, ?, ?, ?)
       `,
     [
       component_id,
@@ -716,7 +724,6 @@ async function createResistor_internal(
       tolerance,
       power,
       number_resistors,
-      datasheet,
     ],
   );
   return getResistor(component_id);
@@ -733,7 +740,7 @@ async function updateResistor(
   unit_id,
   tolerance,
   power,
-  datasheet,
+  datasheet
 ) {
   const component_type_id = 4;
   return await updateResistor_internal(
@@ -749,7 +756,7 @@ async function updateResistor(
     tolerance,
     power,
     1,
-    datasheet,
+    datasheet
   );
 }
 
@@ -765,7 +772,7 @@ async function updateResistorNetwork(
   tolerance,
   power,
   number_resistors,
-  datasheet,
+  datasheet
 ) {
   const component_type_id = 5;
   return await updateResistor_internal(
@@ -781,7 +788,7 @@ async function updateResistorNetwork(
     tolerance,
     power,
     number_resistors,
-    datasheet,
+    datasheet
   );
 }
 
@@ -798,7 +805,7 @@ async function updateResistor_internal(
   tolerance,
   power,
   number_resistors,
-  datasheet,
+  datasheet
 ) {
   await updateComponent(
     component_id,
@@ -808,6 +815,7 @@ async function updateResistor_internal(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
   await pool.query(
     `
@@ -816,8 +824,7 @@ async function updateResistor_internal(
       unit_id = ?, 
       tolerance = ?, 
       power = ?, 
-      number_resistors = ?, 
-      datasheet = ?
+      number_resistors = ?
     WHERE component_id = ?
     `,
     [
@@ -826,7 +833,6 @@ async function updateResistor_internal(
       tolerance,
       power,
       number_resistors,
-      datasheet,
       component_id,
     ],
   );
@@ -861,7 +867,7 @@ async function getCapacitorNetwork(component_id) {
 async function getCapacitor_internall(component_id) {
   const [rows] = await pool.query(
     `
-    SELECT c.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.component_type_id, 
+    SELECT c.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.component_type_id, cmp.datasheet,
       cmp.pin_count, pt.name as package, cst.description as component_type, le.name as unit_label, ct.table_name, ct.description component_name 
     FROM components cmp
     JOIN capacitors c on c.component_id = cmp.id
@@ -886,7 +892,7 @@ async function createCapacitor(
   unit_id,
   working_voltage,
   tolerance,
-  datasheet,
+  datasheet
 ) {
   const component_type_id = 2;
   return await createCapacitor_internal(
@@ -901,7 +907,7 @@ async function createCapacitor(
     working_voltage,
     tolerance,
     1,
-    datasheet,
+    datasheet
   );
 }
 
@@ -916,7 +922,7 @@ async function createCapacitorNetwork(
   working_voltage,
   tolerance,
   number_capacitors,
-  datasheet,
+  datasheet
 ) {
   const component_type_id = 3;
   return await createCapacitor_internal(
@@ -931,7 +937,7 @@ async function createCapacitorNetwork(
     working_voltage,
     tolerance,
     number_capacitors,
-    datasheet,
+    datasheet
   );
 }
 
@@ -947,7 +953,7 @@ async function createCapacitor_internal(
   working_voltage,
   tolerance,
   number_capacitors,
-  datasheet,
+  datasheet
 ) {
   const component_id = await createComponent(
     chip_number,
@@ -956,11 +962,12 @@ async function createCapacitor_internal(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
   await pool.query(
     `
-      INSERT INTO capacitors (component_id, capacitance, unit_id, working_voltage, tolerance, number_capacitors, datasheet)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO capacitors (component_id, capacitance, unit_id, working_voltage, tolerance, number_capacitors)
+      VALUES (?, ?, ?, ?, ?, ?)
       `,
     [
       component_id,
@@ -969,7 +976,6 @@ async function createCapacitor_internal(
       working_voltage,
       tolerance,
       number_capacitors,
-      datasheet,
     ],
   );
   return getCapacitor(component_id);
@@ -986,7 +992,7 @@ async function updateCapacitor(
   unit_id,
   working_voltage,
   tolerance,
-  datasheet,
+  datasheet
 ) {
   const component_type_id = 2;
   return await updateCapacitor_internal(
@@ -1002,7 +1008,7 @@ async function updateCapacitor(
     working_voltage,
     tolerance,
     1,
-    datasheet,
+    datasheet
   );
 }
 
@@ -1018,7 +1024,7 @@ async function updateCapacitorNetwork(
   working_voltage,
   tolerance,
   number_capacitors,
-  datasheet,
+  datasheet
 ) {
   const component_type_id = 3;
   return await updateCapacitor_internal(
@@ -1034,7 +1040,7 @@ async function updateCapacitorNetwork(
     working_voltage,
     tolerance,
     number_capacitors,
-    datasheet,
+    datasheet
   );
 }
 
@@ -1051,7 +1057,7 @@ async function updateCapacitor_internal(
   working_voltage,
   tolerance,
   number_capacitors,
-  datasheet,
+  datasheet
 ) {
   await updateComponent(
     component_id,
@@ -1061,6 +1067,7 @@ async function updateCapacitor_internal(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
   await pool.query(
     `
@@ -1069,8 +1076,7 @@ async function updateCapacitor_internal(
       unit_id = ?, 
       working_voltage = ?, 
       tolerance = ?, 
-      number_capacitors = ?, 
-      datasheet = ?
+      number_capacitors = ?
     WHERE component_id = ?
     `,
     [
@@ -1079,7 +1085,6 @@ async function updateCapacitor_internal(
       working_voltage,
       tolerance,
       number_capacitors,
-      datasheet,
       component_id,
     ],
   );
@@ -1106,7 +1111,7 @@ async function deleteCapacitorNetwork(component_id) {
 async function getSocket(component_id) {
   const [rows] = await pool.query(
     `
-    SELECT s.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.pin_count, cmp.component_type_id, 
+    SELECT s.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.pin_count, cmp.component_type_id, cmp.datasheet,
       pt.name as package, cst.description as component_type, ct.table_name, ct.description component_name 
     FROM components cmp
     JOIN sockets s on s.component_id = cmp.id
@@ -1136,13 +1141,14 @@ async function createSocket(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
   await pool.query(
     `
-      INSERT INTO sockets (component_id,  datasheet)
-      VALUES (?, ?)
+      INSERT INTO sockets (component_id)
+      VALUES (?)
       `,
-    [component_id, datasheet],
+    [component_id],
   );
   return getSocket(component_id);
 }
@@ -1165,15 +1171,17 @@ async function updateSocket(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
-  await pool.query(
-    `
-    UPDATE sockets SET
-      datasheet = ?
-    WHERE component_id = ?
-    `,
-    [datasheet, component_id],
-  );
+  // Currently no additional data to update
+  // await pool.query(
+  //   `
+  //   UPDATE sockets SET
+  //     data = ?
+  //   WHERE component_id = ?
+  //   `,
+  //   [data, component_id],
+  // );
   return getSocket(component_id);
 }
 
@@ -1189,7 +1197,7 @@ async function deleteSocket(component_id) {
 async function getDiode(component_id) {
   const [rows] = await pool.query(
     `
-    SELECT d.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.pin_count, cmp.component_type_id, 
+    SELECT d.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.pin_count, cmp.component_type_id, cmp.datasheet,
       pt.name as package, cst.description as component_type, fvu.name as forward_units, rvu.name as reverse_units,
       lic.name as light_color, lnc.name as lens_color, ct.table_name, ct.description component_name 
     FROM components cmp
@@ -1219,7 +1227,7 @@ async function createDiode(
   reverse_unit_id,
   light_color_id,
   lens_color_id,
-  datasheet,
+  datasheet
 ) {
   const component_type_id = 6;
   const component_id = await createComponent(
@@ -1229,11 +1237,12 @@ async function createDiode(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
   await pool.query(
     `
-      INSERT INTO diodes (component_id, forward_voltage, forward_unit_id, reverse_voltage, reverse_unit_id, light_color_id, lens_color_id, datasheet)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO diodes (component_id, forward_voltage, forward_unit_id, reverse_voltage, reverse_unit_id, light_color_id, lens_color_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
       `,
     [
       component_id,
@@ -1243,7 +1252,6 @@ async function createDiode(
       reverse_unit_id,
       light_color_id,
       lens_color_id,
-      datasheet,
     ],
   );
   return getDiode(component_id);
@@ -1262,7 +1270,7 @@ async function updateDiode(
   reverse_unit_id,
   light_color_id,
   lens_color_id,
-  datasheet,
+  datasheet
 ) {
   const component_type_id = 6;
   await updateComponent(
@@ -1273,6 +1281,7 @@ async function updateDiode(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
   await pool.query(
     `
@@ -1282,8 +1291,7 @@ async function updateDiode(
       reverse_voltage = ?, 
       reverse_unit_id = ?, 
       light_color_id = ?, 
-      lens_color_id = ?,
-      datasheet = ?
+      lens_color_id = ?
     WHERE component_id = ?
     `,
     [
@@ -1293,7 +1301,6 @@ async function updateDiode(
       reverse_unit_id,
       light_color_id,
       lens_color_id,
-      datasheet,
       component_id,
     ],
   );
@@ -1310,7 +1317,7 @@ async function deleteDiode(component_id) {
 async function getConnector(component_id) {
   const [rows] = await pool.query(
     `
-    SELECT c.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.component_type_id, 
+    SELECT c.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.component_type_id, cmp.datasheet, 
       cmp.pin_count, pt.name as package, cst.description as component_type, ct.table_name, ct.description component_name 
     FROM components cmp
     JOIN connectors c on c.component_id = cmp.id
@@ -1340,13 +1347,14 @@ async function createConnector(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
   await pool.query(
     `
-      INSERT INTO connectors (component_id,  datasheet)
-      VALUES (?, ?)
+      INSERT INTO connectors (component_id)
+      VALUES (?)
       `,
-    [component_id, datasheet],
+    [component_id],
   );
   return getConnector(component_id);
 }
@@ -1369,15 +1377,17 @@ async function updateConnector(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
-  await pool.query(
-    `
-    UPDATE connectors SET
-      datasheet = ?
-    WHERE component_id = ?
-    `,
-    [datasheet, component_id],
-  );
+  // Currently no additional data to update
+  // await pool.query(
+  //   `
+  //   UPDATE connectors SET
+  //     data = ?
+  //   WHERE component_id = ?
+  //   `,
+  //   [data, component_id],
+  // );
   return getConnector(component_id);
 }
 
@@ -1393,7 +1403,7 @@ async function deleteConnector(component_id) {
 async function getFuse(component_id) {
   const [rows] = await pool.query(
     `
-    SELECT f.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.pin_count, cmp.component_type_id, 
+    SELECT f.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.pin_count, cmp.component_type_id, cmp.datasheet, 
       pt.name as package, cst.description as component_type, ru.name as rating_units, vu.name as voltage_units, ct.table_name, ct.description component_name 
     FROM components cmp
     JOIN fuses f on f.component_id = cmp.id
@@ -1429,13 +1439,14 @@ async function createFuse(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
   await pool.query(
     `
-      INSERT INTO fuses (component_id, rating, rating_unit_id, voltage, voltage_unit_id, datasheet)
-      VALUES (?, ?, ?, ?, ?, ?)
+      INSERT INTO fuses (component_id, rating, rating_unit_id, voltage, voltage_unit_id)
+      VALUES (?, ?, ?, ?, ?)
       `,
-    [component_id, rating, rating_unit_id, voltage, voltage_unit_id, datasheet],
+    [component_id, rating, rating_unit_id, voltage, voltage_unit_id],
   );
   return getFuse(component_id);
 }
@@ -1462,6 +1473,7 @@ async function updateFuse(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
   await pool.query(
     `
@@ -1469,11 +1481,10 @@ async function updateFuse(
       rating = ?,
       rating_unit_id = ?,
       voltage = ?,
-      voltage_unit_id = ?,
-      datasheet = ?
+      voltage_unit_id = ?
     WHERE component_id = ?
     `,
-    [rating, rating_unit_id, voltage, voltage_unit_id, datasheet, component_id],
+    [rating, rating_unit_id, voltage, voltage_unit_id, component_id],
   );
   return getFuse(component_id);
 }
@@ -1488,7 +1499,7 @@ async function deleteFuse(component_id) {
 async function getInductor(component_id) {
   const [rows] = await pool.query(
     `
-    SELECT i.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.pin_count, cmp.component_type_id, 
+    SELECT i.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.pin_count, cmp.component_type_id, cmp.datasheet,
       pt.name as package, cst.description as component_type, ct.table_name, ct.description component_name 
     FROM components cmp
     JOIN inductors i on i.component_id = cmp.id
@@ -1518,13 +1529,14 @@ async function createInductor(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
   await pool.query(
     `
-      INSERT INTO inductors (component_id,  datasheet)
-      VALUES (?, ?)
+      INSERT INTO inductors (component_id)
+      VALUES (?)
       `,
-    [component_id, datasheet],
+    [component_id],
   );
   return getInductor(component_id);
 }
@@ -1547,15 +1559,17 @@ async function updateInductor(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
-  await pool.query(
-    `
-    UPDATE inductors SET
-      datasheet = ?
-    WHERE component_id = ?
-    `,
-    [datasheet, component_id],
-  );
+  // Currently no additional data to update
+  // await pool.query(
+  //   `
+  //   UPDATE inductors SET
+  //     data = ?
+  //   WHERE component_id = ?
+  //   `,
+  //   [data, component_id],
+  // );
   return getInductor(component_id);
 }
 
@@ -1571,7 +1585,7 @@ async function deleteInductor(component_id) {
 async function getSwitch(component_id) {
   const [rows] = await pool.query(
     `
-    SELECT s.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.pin_count, cmp.component_type_id, 
+    SELECT s.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.pin_count, cmp.component_type_id, cmp.datasheet,
       pt.name as package, cst.description as component_type, ct.table_name, ct.description component_name 
     FROM components cmp
     JOIN switches s on s.component_id = cmp.id
@@ -1601,13 +1615,14 @@ async function createSwitch(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
   await pool.query(
     `
-      INSERT INTO switches (component_id,  datasheet)
-      VALUES (?, ?)
+      INSERT INTO switches (component_id)
+      VALUES (?)
       `,
-    [component_id, datasheet],
+    [component_id],
   );
   return getSwitch(component_id);
 }
@@ -1630,15 +1645,17 @@ async function updateSwitch(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
-  await pool.query(
-    `
-    UPDATE switches SET
-      datasheet = ?
-    WHERE component_id = ?
-    `,
-    [datasheet, component_id],
-  );
+  // Currently no additional data to update
+  // await pool.query(
+  //   `
+  //   UPDATE switches SET
+  //     data = ?
+  //   WHERE component_id = ?
+  //   `,
+  //   [data, component_id],
+  // );
   return getSwitch(component_id);
 }
 
@@ -1654,7 +1671,7 @@ async function deleteSwitch(component_id) {
 async function getTransformer(component_id) {
   const [rows] = await pool.query(
     `
-    SELECT t.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.pin_count, cmp.component_type_id, 
+    SELECT t.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.pin_count, cmp.component_type_id, cmp.datasheet,
       pt.name as package, cst.description as component_type, ct.table_name, ct.description component_name 
     FROM components cmp
     JOIN transformers t on t.component_id = cmp.id
@@ -1684,13 +1701,14 @@ async function createTransformer(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
   await pool.query(
     `
-      INSERT INTO transformers (component_id,  datasheet)
-      VALUES (?, ?)
+      INSERT INTO transformers (component_id)
+      VALUES (?)
       `,
-    [component_id, datasheet],
+    [component_id],
   );
   return getTransformer(component_id);
 }
@@ -1713,15 +1731,17 @@ async function updateTransformer(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
-  await pool.query(
-    `
-    UPDATE transformers SET
-      datasheet = ?
-    WHERE component_id = ?
-    `,
-    [datasheet, component_id],
-  );
+  // Currently no additional data to update
+  // await pool.query(
+  //   `
+  //   UPDATE transformers SET
+  //     data = ?
+  //   WHERE component_id = ?
+  //   `,
+  //   [data, component_id],
+  // );
   return getTransformer(component_id);
 }
 
@@ -1737,7 +1757,7 @@ async function deleteTransformer(component_id) {
 async function getTransistor(component_id) {
   const [rows] = await pool.query(
     `
-    SELECT t.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.pin_count, cmp.component_type_id, 
+    SELECT t.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.pin_count, cmp.component_type_id, cmp.datasheet,
       pt.name as package, cst.description as component_type, ct.table_name, ct.description component_name,
       us.name usages, pru.name power_units, tu.name threshold_units 
     FROM components cmp
@@ -1776,11 +1796,12 @@ async function createTransistor(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
   await pool.query(
     `
-      INSERT INTO transistors (component_id, usage_id, power_rating, power_unit_id, threshold, threshold_unit_id, datasheet)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO transistors (component_id, usage_id, power_rating, power_unit_id, threshold, threshold_unit_id)
+      VALUES (?, ?, ?, ?, ?, ?)
       `,
     [
       component_id,
@@ -1789,7 +1810,6 @@ async function createTransistor(
       power_unit_id,
       threshold,
       threshold_unit_id,
-      datasheet,
     ],
   );
   return getTransistor(component_id);
@@ -1818,6 +1838,7 @@ async function updateTransistor(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
   await pool.query(
     `
@@ -1826,8 +1847,7 @@ async function updateTransistor(
       power_rating = ?,
       power_unit_id = ?,
       threshold = ?,
-      threshold_unit_id = ?,
-      datasheet = ?
+      threshold_unit_id = ?
     WHERE component_id = ?
     `,
     [
@@ -1836,7 +1856,6 @@ async function updateTransistor(
       power_unit_id,
       threshold,
       threshold_unit_id,
-      datasheet,
       component_id,
     ],
   );
@@ -1855,7 +1874,7 @@ async function deleteTransistor(component_id) {
 async function getWire(component_id) {
   const [rows] = await pool.query(
     `
-    SELECT w.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.pin_count, cmp.component_type_id, 
+    SELECT w.*, cmp.name as chip_number, cmp.description, cmp.package_type_id, cmp.component_sub_type_id, cmp.pin_count, cmp.component_type_id, cmp.datasheet,
       pt.name as package, cst.description as component_type, ct.table_name, ct.description component_name 
     FROM components cmp
     JOIN wires w on w.component_id = cmp.id
@@ -1885,13 +1904,14 @@ async function createWire(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
   await pool.query(
     `
-      INSERT INTO wires (component_id,  datasheet)
-      VALUES (?, ?)
+      INSERT INTO wires (component_id)
+      VALUES (?)
       `,
-    [component_id, datasheet],
+    [component_id],
   );
   return getWire(component_id);
 }
@@ -1914,15 +1934,17 @@ async function updateWire(
     component_sub_type_id,
     description,
     pin_count,
+    datasheet
   );
-  await pool.query(
-    `
-    UPDATE wires SET
-      datasheet = ?
-    WHERE component_id = ?
-    `,
-    [datasheet, component_id],
-  );
+  // Currently no additional data to update
+  // await pool.query(
+  //   `
+  //   UPDATE wires SET
+  //     data = ?
+  //   WHERE component_id = ?
+  //   `,
+  //   [data, component_id],
+  // );
   return getWire(component_id);
 }
 
