@@ -43,7 +43,9 @@ async function getSystemData() {
 }
 
 async function updateToSchema_1() {
+  // Create database schema version identifire table
   await pool.query('CREATE TABLE schema_version(version int DEFAULT 1)');
+  // Update database schema version identifire record
   await pool.query('INSERT INTO schema_version (version) VALUES (1)');
 }
 
@@ -83,6 +85,7 @@ async function updateToSchema_2() {
     'UPDATE inventory SET quantity_on_order = COALESCE((SELECT SUM(qty_to_order) FROM project_items WHERE inventory_id = inventory.id), 0) WHERE 1=1',
   );
 
+  // Update database schema version identifire record
   await pool.query('UPDATE schema_version SET version = 2 WHERE 1 = 1');
 }
 
