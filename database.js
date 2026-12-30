@@ -160,7 +160,7 @@ async function updateToSchema_3() {
   );
   
   await pool.query( 
-    'UPDATE components t INNER JOIN `switches`.`datasheet` s ON t.id = s.component_id SET t.datasheet = s.datasheet',
+    'UPDATE components t INNER JOIN switches s ON t.id = s.component_id SET t.datasheet = s.datasheet',
   );
   await pool.query(
     'ALTER TABLE switches DROP COLUMN datasheet',
