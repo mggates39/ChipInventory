@@ -6,7 +6,7 @@ USE chip_data;
 CREATE TABLE `schema_version`(
   version int DEFAULT 1);
 
-INSERT INTO schema_version (version) VALUES (2);
+INSERT INTO schema_version (version) VALUES (3);
 
 CREATE TABLE `mounting_types` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -84,6 +84,7 @@ CREATE TABLE `components` (
   `name` varchar(32) NOT NULL,
   `description` text NOT NULL,
   `pin_count` int NOT NULL,
+  `datasheet` varchar(256) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `component_type_idx` (`component_type_id`),
   KEY `component_package_idx` (`package_type_id`),
@@ -140,7 +141,6 @@ CREATE TABLE `capacitors` (
   `working_voltage` float(7,3) NOT NULL,
   `tolerance` float(6.4) NOT NULL,
   `number_capacitors` int NULL,
-  `datasheet` varchar(256) DEFAULT NULL,
   PRIMARY KEY (`component_id`),
   KEY `cap_unit_list_idx` (`unit_id`),
   CONSTRAINT `cap_compnt_ibfk_1` FOREIGN KEY (`component_id`) REFERENCES `components` (`id`),
@@ -150,14 +150,12 @@ CREATE TABLE `capacitors` (
 CREATE TABLE `chips` (
   `component_id` int NOT NULL,
   `family` varchar(32) NOT NULL,
-  `datasheet` varchar(256) DEFAULT NULL,
   PRIMARY KEY (`component_id`),
   CONSTRAINT `component_ibfk_1` FOREIGN KEY (`component_id`) REFERENCES `components` (`id`)
 ) ENGINE=InnoDB;
 
 CREATE TABLE `connectors` (
   `component_id` int NOT NULL,
-  `datasheet` varchar(256) DEFAULT NULL,
   PRIMARY KEY (`component_id`),
   CONSTRAINT `connectors_ibfk_1` FOREIGN KEY (`component_id`) REFERENCES `components` (`id`)
 ) ENGINE=InnoDB;
@@ -166,7 +164,6 @@ CREATE TABLE `crystals` (
   `component_id` int NOT NULL,
   `frequency` float(8,4) NOT NULL,
   `unit_id` int NOT NULL,
-  `datasheet` varchar(256) DEFAULT NULL,
   PRIMARY KEY (`component_id`),
   CONSTRAINT `crystals_ibfk_1` FOREIGN KEY (`component_id`) REFERENCES `components` (`id`)
 ) ENGINE=InnoDB;
@@ -179,7 +176,6 @@ CREATE TABLE `diodes` (
   `reverse_unit_id` int NULL,
   `light_color_id` int NULL,
   `lens_color_id` int NULL,
-  `datasheet` varchar(256) DEFAULT NULL,
   PRIMARY KEY (`component_id`),
   CONSTRAINT `diodes_ibfk_1` FOREIGN KEY (`component_id`) REFERENCES `components` (`id`)
 ) ENGINE=InnoDB;
@@ -190,7 +186,6 @@ CREATE TABLE `fuses` (
   `rating_unit_id` int NULL,
   `voltage` float(7,3) NULL,
   `voltage_unit_id` int NULL,
-  `datasheet` varchar(256) DEFAULT NULL,
   PRIMARY KEY (`component_id`),
   KEY `fuse_rating_units_idx` (`rating_unit_id`),
   KEY `fuse_voltage_units_idx` (`voltage_unit_id`),
@@ -201,7 +196,6 @@ CREATE TABLE `fuses` (
 
 CREATE TABLE `inductors` (
   `component_id` int NOT NULL,
-  `datasheet` varchar(256) DEFAULT NULL,
   PRIMARY KEY (`component_id`),
   CONSTRAINT `inductors_ibfk_1` FOREIGN KEY (`component_id`) REFERENCES `components` (`id`)
 ) ENGINE=InnoDB;
@@ -213,7 +207,6 @@ CREATE TABLE `resistors` (
   `tolerance` float(6.4) NOT NULL,
   `power` float(7,3) NOT NULL,
   `number_resistors` int NULL,
-  `datasheet` varchar(256) DEFAULT NULL,
   PRIMARY KEY (`component_id`),
   KEY `res_unit_list_idx` (`unit_id`),
   CONSTRAINT `resistor_ibfk_1` FOREIGN KEY (`component_id`) REFERENCES `components` (`id`),
@@ -222,21 +215,18 @@ CREATE TABLE `resistors` (
 
 CREATE TABLE `sockets` (
   `component_id` int NOT NULL,
-  `datasheet` varchar(256) DEFAULT NULL,
   PRIMARY KEY (`component_id`),
   CONSTRAINT `sockets_ibfk_1` FOREIGN KEY (`component_id`) REFERENCES `components` (`id`)
 ) ENGINE=InnoDB;
 
 CREATE TABLE `switches` (
   `component_id` int NOT NULL,
-  `datasheet` varchar(256) DEFAULT NULL,
   PRIMARY KEY (`component_id`),
   CONSTRAINT `switches_ibfk_1` FOREIGN KEY (`component_id`) REFERENCES `components` (`id`)
 ) ENGINE=InnoDB;
 
 CREATE TABLE `transformers` (
   `component_id` int NOT NULL,
-  `datasheet` varchar(256) DEFAULT NULL,
   PRIMARY KEY (`component_id`),
   CONSTRAINT `transformers_ibfk_1` FOREIGN KEY (`component_id`) REFERENCES `components` (`id`)
 ) ENGINE=InnoDB;
@@ -248,14 +238,12 @@ CREATE TABLE `transistors` (
   `power_unit_id` int NOT NULL,
   `threshold` float(7,3) NOT NULL,
   `threshold_unit_id` int NOT NULL,
-  `datasheet` varchar(256) DEFAULT NULL,
   PRIMARY KEY (`component_id`),
   CONSTRAINT `transistors_ibfk_1` FOREIGN KEY (`component_id`) REFERENCES `components` (`id`)
 ) ENGINE=InnoDB;
 
 CREATE TABLE `wires` (
   `component_id` int NOT NULL,
-  `datasheet` varchar(256) DEFAULT NULL,
   PRIMARY KEY (`component_id`),
   CONSTRAINT `wires_ibfk_1` FOREIGN KEY (`component_id`) REFERENCES `components` (`id`)
 ) ENGINE=InnoDB;
