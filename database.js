@@ -6,7 +6,7 @@ var dotenv = require('dotenv');
 dotenv.config();
 
 // Update this with every database schema change
-const expectedDatabaseVersion = 2;
+const expectedDatabaseVersion = 3;
 
 const pool = mysql
   .createPool({
@@ -89,6 +89,109 @@ async function updateToSchema_2() {
   await pool.query('UPDATE schema_version SET version = 2 WHERE 1 = 1');
 }
 
+async function updateToSchema_3() {
+  // Add datasheet field to component
+  await pool.query(
+    'ALTER TABLE components ADD COLUMN datasheet varchar(256)  DEFAULT NULL after pin_count',
+  );
+
+  // Update componente datasheet from all applicable child tables
+  await pool.query( 
+    'UPDATE components t INNER JOIN capacitors s ON t.id = s.component_id SET t.datasheet = s.datasheet',
+  );
+  await pool.query(
+    'ALTER TABLE capacitors DROP COLUMN datasheet',
+  );
+  
+  await pool.query( 
+    'UPDATE components t INNER JOIN chips s ON t.id = s.component_id SET t.datasheet = s.datasheet',
+  );
+  await pool.query(
+    'ALTER TABLE chips DROP COLUMN datasheet',
+  );
+  
+  await pool.query( 
+    'UPDATE components t INNER JOIN connectors s ON t.id = s.component_id SET t.datasheet = s.datasheet',
+  );
+  await pool.query(
+    'ALTER TABLE connectors DROP COLUMN datasheet',
+  );
+  
+  await pool.query( 
+    'UPDATE components t INNER JOIN crystals s ON t.id = s.component_id SET t.datasheet = s.datasheet',
+  );
+  await pool.query(
+    'ALTER TABLE crystals DROP COLUMN datasheet',
+  );
+  
+  await pool.query( 
+    'UPDATE components t INNER JOIN diodes s ON t.id = s.component_id SET t.datasheet = s.datasheet',
+  );
+  await pool.query(
+    'ALTER TABLE diodes DROP COLUMN datasheet',
+  );
+  
+  await pool.query( 
+    'UPDATE components t INNER JOIN fuses s ON t.id = s.component_id SET t.datasheet = s.datasheet',
+  );
+  await pool.query(
+    'ALTER TABLE fuses DROP COLUMN datasheet',
+  );
+  
+  await pool.query( 
+    'UPDATE components t INNER JOIN inductors s ON t.id = s.component_id SET t.datasheet = s.datasheet',
+  );
+  await pool.query(
+    'ALTER TABLE inductors DROP COLUMN datasheet',
+  );
+  
+  await pool.query( 
+    'UPDATE components t INNER JOIN resistors s ON t.id = s.component_id SET t.datasheet = s.datasheet',
+  );
+  await pool.query(
+    'ALTER TABLE resistors DROP COLUMN datasheet',
+  );
+  
+  await pool.query( 
+    'UPDATE components t INNER JOIN sockets s ON t.id = s.component_id SET t.datasheet = s.datasheet',
+  );
+  await pool.query(
+    'ALTER TABLE sockets DROP COLUMN datasheet',
+  );
+  
+  await pool.query( 
+    'UPDATE components t INNER JOIN `switches`.`datasheet` s ON t.id = s.component_id SET t.datasheet = s.datasheet',
+  );
+  await pool.query(
+    'ALTER TABLE switches DROP COLUMN datasheet',
+  );
+  
+  await pool.query( 
+    'UPDATE components t INNER JOIN transformers s ON t.id = s.component_id SET t.datasheet = s.datasheet',
+  );
+  await pool.query(
+    'ALTER TABLE transformers DROP COLUMN datasheet',
+  );
+  
+  await pool.query( 
+    'UPDATE components t INNER JOIN transistors s ON t.id = s.component_id SET t.datasheet = s.datasheet',
+  );
+  await pool.query(
+    'ALTER TABLE transistors DROP COLUMN datasheet',
+  );
+  
+  await pool.query( 
+    'UPDATE components t INNER JOIN wires s ON t.id = s.component_id SET t.datasheet = s.datasheet',
+  );
+  await pool.query(
+    'ALTER TABLE wires DROP COLUMN datasheet',
+  );
+
+  // Update database schema version identifire record
+  await pool.query('UPDATE schema_version SET version = 3 WHERE 1 = 1');
+
+}
+
 async function checkDatabaseSchemaVersion() {
   var currentVersion;
   const [db_exist] = await pool.query(
@@ -118,6 +221,10 @@ WHERE (TABLE_SCHEMA = ?) AND (TABLE_NAME = 'schema_version')`,
       currentVersion = 2;
     }
     if (currentVersion < 3) {
+      await updateToSchema_3();
+      currentVersion = 3;
+    }
+    if (currentVersion < 4) {
       // Future Versions here
     }
   } else {
